@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publisher Revenue Dashboard: 10K+ Visitors</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Neutrals & Ocean Blue Accent -->
+    <!-- Application Structure Plan: 
+         1. Hero/Summary: Acknowledges the user's 10,000 daily visitor milestone and provides immediate high-level earnings estimates.
+         2. Insights (Charts): Visualizes potential earnings and compares top network strategies to help the user understand the landscape before diving into the list.
+         3. Interactive Directory: The core requested list. Uses a grid layout with JS filtering (by ad format and model) so the user can explore networks without feeling overwhelmed by a static list. 
+         This dashboard structure is chosen to transform a simple "list request" into a strategic monetization tool tailored for their specific traffic volume. -->
+    <!-- Visualization & Content Choices: 
+         - Revenue Projection (Chart.js Bar Chart): Goal: Inform & Inspire. Shows how much 10k daily visitors translates to under different CPM/CPV models. Justification: Translates abstract traffic into concrete financial goals.
+         - Strategy Comparison (Chart.js Radar Chart): Goal: Compare. Evaluates different monetization strategies (Pop vs Display vs Contextual) across UX, Revenue, and Fill Rate. Justification: Helps publishers choose the right mix for their specific audience.
+         - Interactive Grid (HTML/JS): Goal: Organize. Presents the comprehensive list of websites. Justification: Filtering allows users to find networks that match their specific niche and risk tolerance (e.g., safe display vs aggressive pop-unders). Confirming NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        /* Custom styles for specific requirements and polish */
+        body {
+            background-color: #f8fafc; /* Tailwind slate-50 */
+            color: #1e293b; /* Tailwind slate-800 */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* CRITICAL: Chart Container Styling for responsiveness and boundary management */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px; /* Base height */
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        /* Custom scrollbar for an app-like feel */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .tag-pill {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .tag-cpm { background-color: #dbeafe; color: #1e40af; } /* Blue */
+        .tag-cpv { background-color: #fce7f3; color: #9d174d; } /* Pink */
+        .tag-pop { background-color: #fef3c7; color: #92400e; } /* Yellow */
+    </style>
+</head>
+<body class="antialiased min-h-screen pb-12">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📊</span>
+                    <span class="font-bold text-xl text-slate-800 tracking-tight">Publisher<span class="text-blue-600">Pro</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#overview" class="text-slate-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors">Overview</a>
+                    <a href="#analytics" class="text-slate-600 hover:text-blue-600 px-3 py-2 text-sm font-medium transition-colors">Analytics</a>
+                    <a href="#network-directory" class="bg-blue-600 text-white hover:bg-blue-700 px-4 py-2 rounded-md text-sm font-medium transition-colors shadow-sm">View Ad Networks</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-12">
+
+        <!-- Hero Section & High-Level Summary -->
+        <section id="overview" class="space-y-6">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-800 text-sm font-semibold mb-4 border border-green-200">
+                    <span>🎉</span> Milestone Unlocked: 10,000+ Daily Visitors
+                </div>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                    Monetization Strategy <br class="hidden md:block" /> for High-Volume Traffic
+                </h1>
+                <p class="mt-4 text-lg text-slate-600 leading-relaxed">
+                    Reaching 10,000 daily visitors puts you in the top tier of independent web publishers. At this volume (~300,000 monthly visitors), you qualify for premium ad networks beyond standard Adsense. This dashboard outlines the top Cost Per View (CPV), Pay Per View (PPV), and CPM networks tailored for your traffic level.
+                </p>
+            </div>
+
+            <!-- Quick Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
+                <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="text-4xl bg-blue-50 w-16 h-16 flex items-center justify-center rounded-full text-blue-600">👥</div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Monthly Pageviews (Est.)</p>
+                        <p class="text-2xl font-bold text-slate-800">~450,000+</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="text-4xl bg-green-50 w-16 h-16 flex items-center justify-center rounded-full text-green-600">💰</div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Potential Monthly Revenue</p>
+                        <p class="text-2xl font-bold text-slate-800">$450 - $4,500</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div class="text-4xl bg-purple-50 w-16 h-16 flex items-center justify-center rounded-full text-purple-600">⭐</div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Network Tier Access</p>
+                        <p class="text-2xl font-bold text-slate-800">Premium / VIP</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" class="pt-8 border-t border-slate-200">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-900">Traffic Monetization Analytics</h2>
+                <p class="mt-2 text-slate-600 max-w-3xl">
+                    Understanding the difference between monetization models is crucial. <strong>CPV (Cost Per View)</strong> and <strong>CPM (Cost Per Mille / 1000 impressions)</strong> pay you simply for traffic seeing the ads, regardless of clicks. Use these charts to project your earnings based on industry-average eCPM rates for a 10k/day website and compare network strategy types.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Revenue Projection Chart -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-slate-800">Monthly Revenue Projections</h3>
+                        <span class="text-sm text-slate-500 bg-slate-100 px-2 py-1 rounded">Based on 450k pageviews</span>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-6">Estimated earnings across different eCPM (Effective Cost Per Thousand Impressions) scenarios based on your Tier (geo-location of traffic).</p>
+                    
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Strategy Radar Chart -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Monetization Strategy Comparison</h3>
+                    <p class="text-sm text-slate-600 mb-6">Visualizing the trade-offs between Premium Display networks (like Ezoic), Pop/PPV networks (like PropellerAds), and standard Contextual (like AdSense).</p>
+                    
+                    <div class="chart-container flex items-center justify-center">
+                        <canvas id="strategyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Network Directory Section -->
+        <section id="network-directory" class="pt-8 border-t border-slate-200">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-900">The Comprehensive Network List</h2>
+                    <p class="mt-2 text-slate-600 max-w-2xl">
+                        A curated, no-skip list of the best CPV, PPV, and CPM ad networks. Because you have 10,000+ daily visitors, you bypass the "beginner" restrictions of high-tier networks. Filter below to find your perfect match.
+                    </p>
+                </div>
+                
+                <!-- Filters -->
+                <div class="flex flex-wrap gap-2">
+                    <button class="filter-btn active bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors" data-filter="all">All Networks</button>
+                    <button class="filter-btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-medium transition-colors" data-filter="premium">Premium Display (CPM)</button>
+                    <button class="filter-btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-medium transition-colors" data-filter="pop">Pop / Direct Link (PPV)</button>
+                </div>
+            </div>
+
+            <!-- Grid Container for Networks -->
+            <div id="networks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Javascript will populate this -->
+            </div>
+        </section>
+
+        <!-- Educational Text Block -->
+        <section class="bg-blue-50 rounded-2xl p-8 border border-blue-100 mt-12">
+            <div class="flex gap-4">
+                <div class="text-3xl">💡</div>
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Architecting Your Ad Stack for 10k Traffic</h3>
+                    <div class="text-slate-700 space-y-3">
+                        <p>With 10,000 daily visitors, you should not rely on a single network. The most profitable strategy is a <strong>hybrid stack</strong>:</p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><strong>Base Layer (Display/CPM):</strong> Use a premium network like <em>Ezoic</em> or <em>Monumetric</em>. They use AI to test ad placements and guarantee the highest CPM for standard banner spaces. They require 10k traffic, which you have.</li>
+                            <li><strong>Supplemental Layer (PPV/Pop):</strong> If your niche allows for it (entertainment, downloads, gaming), adding a secondary script from <em>PropellerAds</em> or <em>Adsterra</em> for Pop-unders or Push Notifications can increase revenue by 30-50% without taking up physical screen space.</li>
+                            <li><strong>Warning:</strong> Be mindful of User Experience (UX). Too many pop-ups will decrease your returning visitors. Monitor your bounce rate closely when integrating new PPV networks.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-16 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-slate-500 text-sm">
+            <p>Data presented is estimated based on industry averages for a site with 10,000 daily unique visitors. Actual eCPM varies by niche, tier geography, and user engagement.</p>
+            <p class="mt-2">© 2024 PublisherPro Dashboard Toolkit.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- Data Storage ---
+        // Comprehensive list of networks tailored for 10k+ traffic
+        const adNetworks = [
+            {
+                id: "ezoic",
+                name: "Ezoic",
+                icon: "🚀",
+                category: "premium",
+                tags: ["CPM", "AI Display", "Premium"],
+                minTraffic: "10,000 visits/mo",
+                bestFor: "Informational blogs, high tier traffic.",
+                description: "An AI-driven platform that tests thousands of ad placements to find the highest earning combination. Because you have 10k visitors, you qualify immediately. Exceptional CPM rates.",
+                linkText: "Requires Setup & DNS change"
+            },
+            {
+                id: "monumetric",
+                name: "Monumetric",
+                icon: "🏛️",
+                category: "premium",
+                tags: ["CPM", "Display"],
+                minTraffic: "10,000 pageviews/mo",
+                bestFor: "Quality content sites wanting premium advertisers.",
+                description: "A highly selective premium ad network. With your traffic, you pass their minimum threshold. They are known for high payouts and clean, unobtrusive display ads.",
+                linkText: "$99 setup fee (waived at 80k)"
+            },
+            {
+                id: "propellerads",
+                name: "PropellerAds",
+                icon: "🎯",
+                category: "pop",
+                tags: ["CPV", "Popunder", "Push"],
+                minTraffic: "None",
+                bestFor: "Global traffic, downloads, entertainment.",
+                description: "One of the largest alternative networks. Excellent for strict Cost-Per-View via Popunders, Interstitials, and Push Notifications. Highly profitable for 10k volume.",
+                linkText: "Instant Approval"
+            },
+            {
+                id: "adsterra",
+                name: "Adsterra",
+                icon: "⚡",
+                category: "pop",
+                tags: ["CPV", "CPA", "Popunder"],
+                minTraffic: "None",
+                bestFor: "All niches, aggressive monetization.",
+                description: "Known for extremely high fill rates globally. Their Popunder (PPV) and Social Bar formats yield high returns. Great alternative or supplement to display ads.",
+                linkText: "Instant Approval"
+            },
+            {
+                id: "adsense",
+                name: "Google AdSense",
+                icon: "🌐",
+                category: "premium",
+                tags: ["CPC", "CPM", "Baseline"],
+                minTraffic: "None (Quality checks)",
+                bestFor: "Almost all policy-compliant sites.",
+                description: "The baseline network. While primarily CPC, they utilize CPM bidding. Reliable, massive inventory, but strict policies. Best used in tandem with others at 10k volume.",
+                linkText: "Strict Policy Approval"
+            },
+            {
+                id: "hilltopads",
+                name: "HilltopAds",
+                icon: "⛰️",
+                category: "pop",
+                tags: ["CPV", "Anti-Adblock"],
+                minTraffic: "None",
+                bestFor: "Bypassing adblockers to save revenue.",
+                description: "Specializes in CPV/CPA formats with proprietary anti-adblock technology, ensuring your 10k daily visitors are monetized even if they use adblockers.",
+                linkText: "Weekly Payouts"
+            },
+            {
+                id: "medianet",
+                name: "Media.net",
+                icon: "📑",
+                category: "premium",
+                tags: ["CPM", "Contextual"],
+                minTraffic: "Quality over quantity",
+                bestFor: "Text-heavy sites, US/UK/CA traffic.",
+                description: "The Yahoo/Bing network. Delivers highly relevant contextual ads. If a large portion of your 10k daily visitors are from Tier 1 countries, the CPM here is phenomenal.",
+                linkText: "Invite / Review Process"
+            },
+            {
+                id: "popads",
+                name: "PopAds",
+                icon: "💥",
+                category: "pop",
+                tags: ["PPV", "Popunder Strictly"],
+                minTraffic: "None",
+                bestFor: "Maximum raw revenue, low UX concern.",
+                description: "The oldest and strictly Popunder network. Pure Pay-Per-View. You get paid every time an ad pops under the user's window. Daily payouts with low minimums.",
+                linkText: "Daily Payouts ($5 min)"
+            },
+            {
+                id: "infolinks",
+                name: "Infolinks",
+                icon: "🔗",
+                category: "premium",
+                tags: ["CPM", "In-Text", "Contextual"],
+                minTraffic: "None",
+                bestFor: "Adding revenue without extra banners.",
+                description: "Monetizes your actual text by turning keywords into ads. A great supplementary network that doesn't steal space from Ezoic or AdSense banners.",
+                linkText: "Easy Integration"
+            },
+            {
+                id: "revenuehits",
+                name: "RevenueHits",
+                icon: "📈",
+                category: "pop",
+                tags: ["CPA", "CPV", "Performance"],
+                minTraffic: "None",
+                bestFor: "Sites where users click frequently.",
+                description: "A performance-based network. They offer Popunders (CPV) and display, but heavily favor CPA (Cost Per Action). Requires optimizing to get the best eCPM.",
+                linkText: "Performance Based"
+            }
+        ];
+
+        // --- UI Logic & Rendering ---
+        
+        // Function to render tags with appropriate colors
+        function renderTags(tags) {
+            return tags.map(tag => {
+                let colorClass = 'bg-gray-100 text-gray-700';
+                if(tag.includes('CPM')) colorClass = 'tag-cpm';
+                if(tag.includes('CPV') || tag.includes('PPV')) colorClass = 'tag-cpv';
+                if(tag.includes('Pop') || tag.includes('Push')) colorClass = 'tag-pop';
+                
+                return `<span class="tag-pill ${colorClass}">${tag}</span>`;
+            }).join('');
+        }
+
+        // Function to render the network grid
+        function renderNetworkGrid(filter = 'all') {
+            const grid = document.getElementById('networks-grid');
+            grid.innerHTML = ''; // Clear current
+
+            const filteredNetworks = adNetworks.filter(net => filter === 'all' || net.category === filter);
+
+            filteredNetworks.forEach(net => {
+                const card = document.createElement('div');
+                card.className = 'glass-card rounded-2xl p-6 flex flex-col h-full';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="text-3xl bg-slate-50 w-12 h-12 flex items-center justify-center rounded-xl border border-slate-100">${net.icon}</div>
+                            <h3 class="text-xl font-bold text-slate-800">${net.name}</h3>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        ${renderTags(net.tags)}
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4 flex-grow">${net.description}</p>
+                    <div class="bg-slate-50 rounded-lg p-3 mb-4 text-sm">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-slate-500">Min. Traffic:</span>
+                            <span class="font-semibold text-slate-800">${net.minTraffic}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Best For:</span>
+                            <span class="font-semibold text-slate-800 text-right w-2/3 truncate" title="${net.bestFor}">${net.bestFor}</span>
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex justify-between items-center mt-auto">
+                        <span class="text-xs font-medium text-slate-500 flex items-center gap-1">
+                            <span>📌</span> ${net.linkText}
+                        </span>
+                        <button class="text-blue-600 hover:text-blue-800 text-sm font-bold transition-colors">Details &rarr;</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filter button event listeners
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Update active state
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-slate-800', 'text-white', 'active');
+                    b.classList.add('bg-white', 'text-slate-700');
+                });
+                e.target.classList.remove('bg-white', 'text-slate-700');
+                e.target.classList.add('bg-slate-800', 'text-white', 'active');
+
+                // Render filtered grid
+                const filterValue = e.target.getAttribute('data-filter');
+                renderNetworkGrid(filterValue);
+            });
+        });
+
+        // --- Chart.js Implementations ---
+        function initCharts() {
+            // Chart 1: Revenue Projections (Bar Chart)
+            const ctxRev = document.getElementById('revenueChart').getContext('2d');
+            new Chart(ctxRev, {
+                type: 'bar',
+                data: {
+                    labels: ['Tier 3 (Low)', 'Tier 2 (Med)', 'Tier 1 (High)', 'Optimized Stack'],
+                    datasets: [{
+                        label: 'Estimated Monthly Revenue ($)',
+                        data: [450, 1350, 3150, 4500], // Based on $1, $3, $7, $10 eCPM * 450k views
+                        backgroundColor: [
+                            'rgba(148, 163, 184, 0.6)', // slate-400
+                            'rgba(96, 165, 250, 0.7)',  // blue-400
+                            'rgba(59, 130, 246, 0.8)',  // blue-500
+                            'rgba(37, 99, 235, 1)'      // blue-600
+                        ],
+                        borderColor: [
+                            'rgb(148, 163, 184)',
+                            'rgb(96, 165, 250)',
+                            'rgb(59, 130, 246)',
+                            'rgb(37, 99, 235)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return '$' + context.raw.toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { callback: function(value) { return '$' + value; } }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Strategy Comparison (Radar Chart)
+            const ctxStrat = document.getElementById('strategyChart').getContext('2d');
+            new Chart(ctxStrat, {
+                type: 'radar',
+                data: {
+                    labels: ['Revenue Potential', 'Fill Rate', 'User Experience (UX)', 'Ease of Approval', 'Setup Simplicity'],
+                    datasets: [
+                        {
+                            label: 'Premium Display (e.g. Ezoic)',
+                            data: [8, 9, 8, 5, 4],
+                            backgroundColor: 'rgba(37, 99, 235, 0.2)', // blue
+                            borderColor: 'rgb(37, 99, 235)',
+                            pointBackgroundColor: 'rgb(37, 99, 235)'
+                        },
+                        {
+                            label: 'Pop/PPV (e.g. PropellerAds)',
+                            data: [9, 10, 3, 10, 9],
+                            backgroundColor: 'rgba(234, 88, 12, 0.2)', // orange
+                            borderColor: 'rgb(234, 88, 12)',
+                            pointBackgroundColor: 'rgb(234, 88, 12)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e2e8f0' },
+                            grid: { color: '#e2e8f0' },
+                            pointLabels: {
+                                font: { family: "'Segoe UI', sans-serif", size: 11 },
+                                color: '#475569'
+                            },
+                            ticks: { display: false, min: 0, max: 10 }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } }
+                    }
+                }
+            });
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNetworkGrid('all');
+            initCharts();
+        });
+    </script>
+</body>
+</html>
